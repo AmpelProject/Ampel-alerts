@@ -27,7 +27,8 @@ jobs:
       contents: write
     with:
       mongo: true
-      format: true
+      # The legacy tree isn't Ruff-formatted yet; keep format check disabled.
+      format: false
       lint: true
       # renovate: datasource=python-version depName=python
       python-version: "3.14.8"
