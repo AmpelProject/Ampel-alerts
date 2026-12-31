@@ -22,11 +22,32 @@ on:
 
 jobs:
   ci:
-    uses: AmpelProject/Ampel-interface/.github/workflows/ci.yml@e880b6e4cc9827cb4a85a06d00cb36738d9dda93 # ci-py12-v3
-    secrets: inherit
+    uses: AmpelProject/Ampel-interface/.github/workflows/ci.yml@c855e93ae95c955ba292f88413455462398a8c9a # ci-py12-v10
+    permissions:
+      contents: write
     with:
+      mongo: true
+      format: true
       lint: true
       # renovate: datasource=python-version depName=python
       python-version: "3.14.8"
-      # renovate: datasource=pypi depName=ruff
+      # renovate: datasource=pypi depName=ruff versioning=pep440
       ruff-version: "0.17.8"
+      # renovate: datasource=pypi depName=poetry versioning=pep440
+      poetry-version: "2.5.4"
+
+  # Publish separately from the reusable CI workflow so forked PRs can run CI
+  # without needing the repository's PyPI publishing credentials.
+  pypi:
+    needs: ci
+    runs-on: ubuntu-26.04
+    if: ${{ fromJSON(needs.ci.outputs.should_publish) }}
+    permissions:
+      id-token: write
+    steps:
+      - name: Download built artifact to dist/
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
