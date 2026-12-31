@@ -34,7 +34,6 @@ from ampel.abstract.AbsAlertFilter import AbsAlertFilter
 from ampel.alert.AlertConsumer import AlertConsumer
 from ampel.alert.AmpelAlert import AmpelAlert
 from ampel.alert.reject.DBRejectedLogsHandler import DBRejectedLogsHandler
-from ampel.dev.DevAmpelContext import DevAmpelContext
 from ampel.model.ingest.FilterModel import FilterModel
 from ampel.model.ingest.IngestBody import IngestBody
 from ampel.model.ingest.IngestDirective import IngestDirective
@@ -81,10 +80,9 @@ class AcceptingDebugFilter(AbsAlertFilter):
 
 
 @pytest.fixture
-def alert_context(_patch_mongo, testing_config):
-	"""Create a test context with our test filters and DBRejectedLogsHandler registered"""
-	# Purge database to avoid interference between tests
-	context = DevAmpelContext.load(testing_config, purge_db=True)
+def alert_context(dev_context):
+	"""Register test filters and handlers on pytest-ampel-core's mock context."""
+	context = dev_context
 
 	# Register dummy units
 	from ampel.test import dummy  # noqa: PLC0415
@@ -102,8 +100,9 @@ def alert_context(_patch_mongo, testing_config):
 	# Register DBRejectedLogsHandler
 	context.register_unit(DBRejectedLogsHandler)
 
-	# Enable rejected collections for our test channels
+	# Enable and pre-create the rejected collection for our test channel.
 	context.db.enable_rejected_collections(['TEST_CHANNEL'])
+	context.db.get_collection('TEST_CHANNEL')
 
 	return context
 
