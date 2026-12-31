@@ -80,9 +80,9 @@ class AcceptingDebugFilter(AbsAlertFilter):
 
 
 @pytest.fixture
-def alert_context(mock_context):
+def alert_context(dev_context):
 	"""Register test filters and handlers on pytest-ampel-core's mock context."""
-	context = mock_context
+	context = dev_context
 
 	# Register dummy units
 	from ampel.test import dummy  # noqa: PLC0415
@@ -100,8 +100,9 @@ def alert_context(mock_context):
 	# Register DBRejectedLogsHandler
 	context.register_unit(DBRejectedLogsHandler)
 
-	# Enable rejected collections for our test channels
+	# Enable and pre-create the rejected collection for our test channel.
 	context.db.enable_rejected_collections(['TEST_CHANNEL'])
+	context.db.get_collection('TEST_CHANNEL')
 
 	return context
 

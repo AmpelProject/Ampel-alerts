@@ -95,7 +95,7 @@ def run(args: list[str]) -> int | str | None:
 
 @pytest.mark.usefixtures("_dummy_units")
 def test_job_file(
-    testing_config, dev_context: DevAmpelContext, mocker: MockerFixture
+    test_config_path, dev_context: DevAmpelContext, mocker: MockerFixture
 ):
     mock = mocker.patch.object(
         AlertConsumer, "proceed", side_effect=AlertConsumer.proceed, autospec=True
@@ -106,7 +106,7 @@ def test_job_file(
                 "ampel",
                 "job",
                 "--config",
-                str(testing_config),
+                str(test_config_path),
                 "--no-conf-check",
                 "--schema",
                 str(Path(__file__).parent / "template_job.yaml"),
